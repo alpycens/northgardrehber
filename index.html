@@ -63,6 +63,8 @@ ul{margin:0;padding-left:20px}li{margin:5px 0;max-width:68ch}
 .fame{display:grid;gap:12px}
 .fame div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px}
 .fame b{color:var(--c);font-variant-numeric:tabular-nums}
+.tag{color:var(--dim);font-size:14px;font-weight:400;margin-left:6px}.lore{margin-top:12px}.h4{font-size:20px!important}section section{margin-top:18px}
+.tree{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:14px}.tree svg{display:block;width:100%;height:auto;min-width:800px}.tree g[data-l]:hover rect{stroke:#fff}.ldet{background:var(--card);border-radius:8px;padding:10px 14px;margin-top:10px;min-height:66px}
 .season{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .season>div{background:var(--card);border-radius:8px;padding:14px}
 .season h4{margin:0;font:700 18px var(--body)}
@@ -100,7 +102,7 @@ td ul{padding-left:18px}
  <div class="filters">
   <select id="fd" aria-label="Zorluk"><option value="">Her zorluk</option><option value="1">Kolay</option><option value="2">Orta</option><option value="3">Zor</option></select>
   <select id="fp" aria-label="Güçlü dönem"><option value="">Her dönem</option><option value="0">Erken güçlü</option><option value="1">Orta güçlü</option><option value="2">Geç güçlü</option></select>
-  <select id="fw" aria-label="Zafer"><option value="">Her zafer</option><option>Hakimiyet</option><option>Şöhret</option><option>Bilgelik</option><option>Ticaret</option></select>
+  <select id="fw" aria-label="Zafer"><option value="">Her zafer</option><option>Hakimiyet</option><option>Şöhret</option><option>Bilgelik</option><option>Ticaret</option><option>Realms Unleashed</option></select>
   <select id="ft" aria-label="Sürüm"><option value="">Tüm klanlar</option><option value="base">Ana oyun</option><option value="dlc">Ek paket</option><option value="fav">Favorilerim</option></select>
  </div>
  <div class="count"><span id="cnt"></span><button class="btn" id="rnd">Rastgele</button></div>
@@ -112,7 +114,7 @@ td ul{padding-left:18px}
 "use strict";
 /* VERI: yama gelince yalnizca bu diziyi duzenle. power = [erken, orta, gec] 1-5 */
 const CLANS=[
-{id:"stag",n:"Geyik",en:"Stag",norse:"Eikthyrnir",type:"base",c:"#e2b35c",diff:1,power:[2,3,5],win:["Şöhret","Bilgelik","Hakimiyet"],chief:"Brand",
+{id:"stag",n:"Geyik",en:"Stag",norse:"Eikthyrnir",type:"base",c:"#e2b35c",diff:1,power:[2,3,5],win:["Şöhret","Bilgelik","Hakimiyet"],chief:"Brand (Rig de seçilebilir)",
 sum:"Rahat başlayan, şöhretle büyüyen klan. Oyunu öğrenmek için en iyi seçim.",
 start:["75 yiyecek, 75 odun, 75 Kröwn ve 40 bilgi ile başlar.","Hall of Skalds, Brewery yerine geçer; mutluluğun yanında şöhret de üretir.","Bölgelerden %50 fazla şöhret ve mutluluk alır."],
 f200:"Supplies: her 200 şöhrette tekne gelir. 50 yiyecek, odun ve Kröwn, 25 bilgi, 5 taş getirir.",f500:"Annexation: her 200 şöhret için üretim %3 artar, en fazla %15.",f1000:"Valorous Leader: şef %50 savunma ve %40 can kazanır.",
@@ -121,7 +123,7 @@ plus:["Başlangıç kaynakları hataları affeder","Geç oyunda hem ekonomi hem 
 open:["Başlangıç kaynağını hemen harcama; önce Scout Camp ve Woodcutter's Lodge kur.","İlk bölge olarak yiyecekli bir yer al ve binasını tam doldur.","Fazla odunla House kur, nüfusu durdurma.","İkinci yiyecek binasından sonra Hall of Skalds kur.","200 şöhrete bölge alarak ulaş, gelen taşı bina yükseltmeye ayır."],
 plan:["Az askerle temizle, sınıra Defense Tower koy.","Skald ve bölge sayısıyla şöhreti tırmandır.","Hlidskjalf ile Einherjar bas ya da şöhret zaferine git."],
 avoid:["Skald için yiyecek işçilerini boşaltmak","Bir sonraki tekneye güvenip kaynakları sıfırlamak"]},
-{id:"goat",n:"Keçi",en:"Goat",norse:"Heidrun",type:"base",c:"#c9d28a",diff:1,power:[2,4,3],win:["Ticaret","Bilgelik"],chief:null,
+{id:"goat",n:"Keçi",en:"Goat",norse:"Heidrun",type:"base",c:"#c9d28a",diff:1,power:[2,4,3],win:["Ticaret","Bilgelik"],chief:"Halvard",
 sum:"Koyun ve ziyafet klanı. Yiyecek sorunu yaşamaz, takım arkadaşını besler.",
 start:["1 koyunla başlar ve iki Sheepfold kurabilir.","Ziyafetin üretim bonusu %20 daha yüksektir."],
 f200:"2 bedava koyun, bir Sheepfold hakkı daha ve ağıllardan %10 fazla yiyecek.",f500:"Yılda bir bedava ziyafet. Birlikler ziyafette can yeniler.",
@@ -151,17 +153,17 @@ avoid:["Tüm parayı baskına yatırıp gideri ödeyememek","Tek kıyı bölgesi
 {id:"bear",n:"Ayı",en:"Bear",norse:"Bjarki",type:"base",c:"#d79a72",diff:1,power:[3,5,3],win:["Şöhret","Hakimiyet"],chief:"Borgild (ve ayısı Kaija)",
 sum:"Kışın güçlenen dayanıklı klan. Kışı atlatamayan yeni oyuncuya ilaç.",
 start:["Kış yiyecek ve odun cezası %30 düşük.","Kaija (zırhlı ayı) Training Camp'ten gelir.","Askerler kışın %10 dirençli."],
-f200:"Kaija veya Borgild'in olduğu bölgede üretim %15 artar.",f500:"Borgild'in bölgesinde ölen her düşman 3 şöhret verir. Her 100 şöhret %1,5 saldırı ekler. Kaija rakip bölgesine girebilir.",
+f200:"Borgild veya Kaija'nın bölgesinde ölen her düşman 3 şöhret verir. Shield Bearer Camp bölge üretimini %10 artırır.",f500:"Her 100 şöhret orduya %1,5 saldırı ekler.",
 relic:["Scabbard of Gram","Borgild düşmanları dondurur, Shield Maiden birlikleri güçlenir."],
 plus:["Kışın savaşabilir","Kaija köylü harcamadan temizlik yapar"],minus:["Yazın ortalama","Çok erken baskı gücü Kurt kadar değil"],
-open:["Scout Camp, Woodcutter's Lodge ve House kur.","Yiyecek bölgesini al ve doldur.","Training Camp'ten Kaija'yı çıkar, komşu bölgeleri onunla temizle.","Kaija boşken en çok çalışan üretim bölgesinde beklet; 200 şöhretten sonra bonus verir.","Shield Bearer Camp'i üretim bölgesine kur; bölge üretimini %10 artırır."],
+open:["Scout Camp, Woodcutter's Lodge ve House kur.","Yiyecek bölgesini al ve doldur.","Training Camp'ten Kaija'yı çıkar, komşu bölgeleri onunla temizle.","200 şöhretten sonra dövüşleri Borgild veya Kaija'nın olduğu bölgede yap; her öldürme şöhret verir.","Shield Bearer Camp'i üretim bölgesine kur; 200 şöhretten sonra o bölgenin üretimi %10 artar."],
 plan:["Kaija ile temizle, ekonomiyi büyüt.","Kışın saldır; rakip zayıflarken sen zayıflamazsın.","Şöhreti orduya çevir."],
 avoid:["Kaija'yı iyileştirmeden art arda dövüştürmek","Saldırıyı yaza saklamak"]},
 {id:"boar",n:"Domuz",en:"Boar",norse:"Slidrugtanni",type:"base",c:"#dba0b4",diff:1,power:[3,4,4],win:["Bilgelik"],chief:"Svarn",
 sum:"Bilgi klanı. Sakin büyür, teknolojide herkesin önüne geçer.",
 start:["Mender's Hut, Healer's Hut yerine geçer ve bilgi de üretir.","Alınan her bölge +2 nüfus sınırı verir.","Her yeni bilgi +5 şöhret getirir.","Yalnızca tarafsız fraksiyonlarla ticaret yapar."],
 f200:"Bir bedava bilgi. Svarn hayvanları evcilleştirir.",f500:"Kutsamalar gelişir: Freya kış cezasını azaltır, Baldr mutluluk ve bilgi verir, Jörd kuleleri ve orduyu güçlendirir.",
-relic:["Mask of Gullinbursti","Bazı oyuncular zayıf buluyor. Acele etme, etkisini oyunda kontrol et."],
+relic:["Mask of Gullinbursti","+6 yiyecek üretir ve dev domuz çağırır. Eski 150 bilgi bedeli yamayla kaldırıldı."],
 plus:["Basit ve sağlam ekonomi","Çok az House ile büyür"],minus:["Haritadaki bilgi kaynaklarına bağlı","Tek tarz oynanır"],
 open:["Scout Camp ve Woodcutter's Lodge kur.","Bölge alarak nüfus sınırını aç, House sayısını düşük tut.","Yiyecek oturunca erkenden Mender's Hut kur.","Rün taşı gibi bilgi veren bölgeleri işaretle ve öncele.","200 şöhretteki bedava bilgiyi pahalı bir düğüme sakla."],
 plan:["Yiyecek, bölge ve Mender.","Evcil hayvan ve kuleyle savun, bilgi topla.","Bilgelik zaferi ya da gelişmiş orduyla bitir."],
@@ -170,16 +172,16 @@ avoid:["Bilgiye gömülüp savunmasız kalmak","Bilgi bölgesini rakibe bırakma
 sum:"Vur kaç klanı. Şöhreti yok, gücü Signy büyüdükçe artar.",
 start:["Şöhret kazanmaz; Signy'nin yaşı onun yerine geçer.","Signy ile başlar.","Diğer klanlardan bilgi kopyalar.","Skirmisher Camp ve Scorched Earth kullanır."],
 f200:"Bu klanda 200 ve 500 yok. Signy 16 yaşında gizlenir. 17'de gizlenme tüm orduya yayılır, Scorched Earth iki bölgeyi vurur.",f500:"18 yaşında Scorched Earth düşman bölgelerini vurur ve %50 saldırı verir.",
-relic:["Gungnir","Tüm orduya gizlenme ve kaçınma. Bazı oyuncular zayıf buluyor."],
+relic:["Gungnir","Tüm orduya gizlilik ve %10 kaçınma. Bazı oyuncular zayıf buluyor."],
 plus:["Hızlı ve görünmeden saldırır","Rakibin ekonomisini kilitler"],minus:["Şöhret zaferi yok","Düz meydan savaşında zayıf"],
 open:["Scout Camp ile yakın rakibin yerini erken bul.","Woodcutter's Lodge, yiyecek binası ve House ile temel ekonomiyi kur.","Signy ile kolay bölgeleri temizle, canını koru.","Skirmisher Camp kur, küçük hızlı bir grup topla.","Scorched Earth'ü rakibin yiyecek bölgesine, kış öncesine denk getir."],
 plan:["Taciz et, tam savaşa girme.","17 ve 18 yaş eşiklerinde büyük saldırı planla.","Ekonomisi çökmüş rakibi bitir."],
 avoid:["Kalabalık orduyla cepheden dövüşmek","Signy'yi riske atmak"]},
-{id:"dragon",n:"Ejderha",en:"Dragon",norse:"Nidhogg",type:"base",c:"#ee8b72",diff:3,power:[2,3,5],win:["Hakimiyet"],chief:null,
+{id:"dragon",n:"Ejderha",en:"Dragon",norse:"Nidhogg",type:"base",c:"#ee8b72",diff:3,power:[2,3,5],win:["Hakimiyet"],chief:"Surtr",
 sum:"Köle ve kurban ekonomisiyle Dragonkin ordusu kuran savaş klanı.",
 start:["Sacrificial Pyre ve 2 Thrall ile başlar.","Dragonkin Altar askeri kampların yerini alır.","Sivillerin tarafsız bölgede yaralanma cezası yok."],
 f200:"5 Thrall ve daha büyük Dragon Essence göstergesi.",f500:"Draconic Nightmare eğitilir, essence en yüksek boyuta çıkar.",
-relic:["Skull of Hrungnir","Jotnar (dev) birlikleri çağırır."],
+relic:["Skull of Hrungnir","200 yiyeceğe bir Draconic Jötunn çağırır."],
 plus:["Alan hasarı veren ordu","Thrall ile ucuz iş gücü"],minus:["Erken kırılgan","Yanlış kurban ekonomiyi çökertir"],
 open:["Thrall'ları hemen yiyecek ve oduna ver.","Scout Camp, Woodcutter's Lodge ve House kur.","Yiyecek artıdayken kurban düşün; eksideyken asla.","Dragonkin Altar'ı ikinci bölgeden sonra kur.","200 şöhretteki 5 Thrall için House ve yiyeceği önceden hazırla."],
 plan:["Hayatta kal, essence biriktir.","Dragonkin ile bölge temizle.","Nightmare ve Jotnar ile toplu saldırı."],
@@ -202,11 +204,11 @@ plus:["Geç oyunda en iyilerden","Haritaya az bağımlı"],minus:["Erken çok za
 open:["Boştaki köylü yiyecek üretmez; ilk iş yiyecek binası kur.","Aynı anda Woodcutter ile kış odununu hazırla.","İnançla ucuz Sentry al, yakın bölgeleri temizle.","Yaralı Sentry'yi köylüye çevirip iyileştir.","Monastery için 5 taş, 100 odun ve 50 Kröwn sakla."],
 plan:["Sentry ile genişle, Fort ile savun.","Taş geliri kur, uzman binaları aç.","Paladin ve Champion ordusu."],
 avoid:["Seaport ya da Retail Outlet yokken son taşı harcamak","Viking düzeniyle köylüyü boş bırakmak"]},
-{id:"kraken",n:"Kraken",en:"Kraken",norse:"Lyngbakr",type:"dlc",c:"#74cfd0",diff:2,power:[2,4,3],win:["Hakimiyet","Şöhret"],chief:null,
+{id:"kraken",n:"Kraken",en:"Kraken",norse:"Lyngbakr",type:"dlc",c:"#74cfd0",diff:2,power:[2,4,3],win:["Hakimiyet","Şöhret"],chief:"Kàra",
 sum:"Kıyıda yaşayan, Wyrd ile ruh savaşçısı çağıran klan.",
 start:["1 Spectral Warrior ile başlar.","Fishing Cabin %20 verimli, Longship Dock yok.","Kıyısız bölgeler almada ve inşada %50 pahalı.","Hörgr, Brewery yerine geçer. Seeress'ler Valkyrie olabilir."],
 f200:"Spectral Warrior bulunduğu bölgede üretimi %15 artırır.",f500:"4 Spectral Warrior daha. Öldürdüğün düşmanlar sana katılabilir.",
-relic:[null,"Oyuncu rehberleri zayıf buluyor. Etkisini oyun içinden kontrol et."],
+relic:["Edda of Vor","Kraken saldırısını sen başlatırsın, batan teknelerin kaynağını alırsın, kıyıların denizden korunur."],
 plus:["Balıkla güçlü yiyecek","Orta oyunda sert saldırı"],minus:["Asker saldırısı düşük (%30 ceza)","Kıyısız haritada sıkışır, ticaret zaferi yok"],
 open:["Scout Camp ile kıyı şeridini ortaya çıkar.","Balıklı kıyıyı al, Fishing Cabin'i doldur.","Spectral Warrior ile komşu kıyıyı temizle.","İç bölgeyi sadece odun ya da taş için al.","Wyrd'i nüfus mu ruh savaşçısı mı diye erken kararlaştır."],
 plan:["Kıyı boyunca uzan.","İlk askeri yol gücüyle saldırı yap.","Ruh savaşçılarını üretime dağıt, gerekince topla."],
@@ -215,7 +217,7 @@ avoid:["İçeriye pahalı genişlemek","Wyrd biriktirip kullanmamak"]},
 sum:"Az ama dev adam. Her işçi ve asker birkaç kişilik iş yapar.",
 start:["Birlikler %15 saldırı ve savunma alır.","Uzman işçiler %40 fazla üretir, Loremaster hariç.","Her binada tek kişi çalışır.","Torfin pahalıdır ve ekipmanla güçlenir."],
 f200:"Her asker, uzman üretimini %4 artırır.",f500:"Torfin koç darbesi (Ram) kazanır.",
-relic:[null,"Kaybedilmiş savaşı çevirecek kadar güçlü bulunuyor. Etkisini oyun içinden kontrol et."],
+relic:["Aegir","Torfin düşmanları üstüne çeker, 6 saniye %100 direnç kazanır."],
 plus:["Az nüfusla güçlü üretim","Tek savaşı çok iyi kazanır"],minus:["Erken saldırıya çok açık","Kötü haritada toparlanamaz"],
 open:["Scout Camp ve Woodcutter's Lodge kur.","Tek kişi yettiği için aynı bölgeye farklı yiyecek türleri kur.","Fazla yiyecek tüketimini hesaba kat, kış stokunu erken yap.","Sınıra Defense Tower koy; ilk yıllar savunma yılıdır.","Kröwn ve demiri Torfin için biriktir."],
 plan:["Hayatta kal.","Torfin'i ekipmanla tamamla, tek yumrukla saldır.","Her zafer yolu açık."],
@@ -240,20 +242,20 @@ plan:["Çeşitli bölge topla.","Sürekli bir yemek etkin olsun.","Nüfus üstü
 avoid:["Kışa normal stokla girmek","Malzemeyi depoda çürütmek"]},
 {id:"rat",n:"Fare",en:"Rat",norse:"Dodsvagr",type:"dlc",c:"#b9c98f",diff:3,power:[2,3,5],win:["Hakimiyet"],chief:"Eir",
 sum:"Kalabalık ve yaralı bir nüfus. Şamanlarla ayakta durur, geç oyunda ezer.",
-start:["Daha çok köylü gelir ama yaralı gelir.","House yok; mistik olmayan binalar barındırır.","Shaman Camp, Healer's Hut yerine geçer; Shaman savaşır ve iyileştirir.","Ziyafet yerine Overwork: üretim artar, işçi can kaybeder."],
+start:["Daha çok köylü gelir ama yaralı gelir.","House yok; mistik olmayan binalar barındırır.","Shaman Camp, Healer's Hut yerine geçer; Shaman savaşır ve iyileştirir.","Ziyafet yerine Overwork: üretim %40 artar, işçi can kaybeder."],
 f200:"İyileştirilen birlik %30 az yiyecek tüketir.",f500:"Yedekte 4 köylü daha. Purification Pyre 6 aya kadar yanar.",
 relic:["Flame of Muspelheim","Shaman Camp'te Garm'ın bedenini çağırır."],
 plus:["Çok hızlı nüfus","Güçlü geç ordu"],minus:["Erken yönetimi zor","Yaralı işçi %20 az üretir"],
 open:["Barınma için House arama; faydalı bina kur.","Woodcutter's Lodge ve yiyecek binasıyla başla, Scout Camp ekle.","Shaman Camp'i erken kur, işçileri iyileştir.","Bina yükselt: barınma 1'den 2'ye çıkar.","Overwork'ü yaralı köylülerle kullan; sağlam olanları koru."],
-plan:["Nüfus ve şifa dengesi.","Aynı bölgede yükseltilmiş binaları yığ (Overcrowding).","Shaman destekli büyük ordu."],
+plan:["Nüfus ve şifa dengesi.","Aynı bölgede yükseltilmiş binaları yığ (Overcrowding).","Ordu kaybetsen de aylar içinde yenisini basıp dalga dalga saldır."],
 avoid:["Shaman kurmadan Overwork basmak","Kalabalığı yiyeceksiz bırakmak"]},
 {id:"eagle",n:"Kartal",en:"Eagle",norse:"Hræsvelg",type:"dlc",c:"#f2d9a0",diff:3,power:[4,4,3],win:["Şöhret","Bilgelik"],chief:"Grif",
 sum:"Göçebe yağmacı. Kendi bölgesi dışında, hazine ve cesetten beslenir.",
 start:["Aviary, Scout Camp yerine geçer; Falconer eğitir, gizli zulaları gösterir.","1 Hawk ile başlar. Temizlenen bölge Boneyard olur; kaynak ve can verir.","Aviary bina yeri harcamaz.","Yeni bölge almak şöhret vermez."],
 f200:"Bölge dışındaki birlikler %30 az yiyecek ve odun tüketir. Bölgeler yiyecekle yükseltilir.",f500:"Harabe, batık gibi yerler yeniden keşfedilir.",
-relic:["Vidopnir's Feather","Forbidden Cache çıkar; açılan her biri orduya %2 saldırı verir, en fazla %10."],
+relic:["Vidopnir's Feather","Forbidden Cache çıkar; açılan her zula orduya %2 saldırı verir, en fazla %10."],
 plus:["Sürekli temizlik ve hazine geliri","Savaş sonrası hızlı iyileşme"],minus:["Beceri istiyor","Bölge almaktan şöhret gelmez"],
-open:["İlk bina Aviary; Falconer'ları hemen çıkar.","Woodcutter's Lodge ve yiyecek binası kur.","Yakın bölgeyi temizle, Hawk'u Boneyard için gönder.","Zula görününce bekletme, topla.","Az ama iyi bölge al; yiyeceği yükseltmeye ayır."],
+open:["Aviary kur, iki Falconer ata, ilk halkayı keşfet.","House kur (nüfus 5 veya 6 olunca).","Axe Thrower Camp, sonra Woodcutter's Lodge ve yiyecek binası.","İlk zulada 3 demir kesin; 5 demir ve 150 Kröwn'e tamamlayıp Grif'i al.","Zulaları bekletmeden topla, sonra ikinci House ve ikinci Aviary."],
 plan:["Temizle, topla, tekrarla.","200 şöhretle bölgeleri yükselt.","500 şöhrette eski harabelere dön."],
 avoid:["Hawk'u boşta bırakmak","Şöhret için gereksiz bölge almak"]},
 {id:"stoat",n:"Kakım",en:"Stoat",norse:"Kernev",type:"dlc",c:"#e6e0d2",diff:3,power:[2,4,4],win:["Bilgelik","Şöhret"],chief:"Nominoë",
@@ -265,47 +267,139 @@ plus:["Çok yüksek nüfus","Esnek emanet seçimi"],minus:["Kröwn biterse dükl
 open:["Köylüler inanç üretir; yiyecek binasını hemen kur.","Odun ve House ile kışa hazırlan.","Ucuz Sentry ile ilk bölgeleri temizle.","Kröwn gelirini kurmadan ilk düklüğü açma.","İlk Fort'u çok binalı bir üretim bölgesine koy."],
 plan:["Merkezi sağlamlaştır.","Düklükleri tek tek ekle, rollerini ayır.","Nüfusla rakibi geç."],
 avoid:["Aynı anda birkaç düklük açmak","Levy'yi savaş ya da kış öncesine saklamamak"]},
-{id:"owl",n:"Baykuş",en:"Owl",norse:"Vördr",type:"dlc",c:"#a7d8b5",diff:3,power:[2,4,4],win:["Bilgelik"],chief:"Skuld, Verdandi veya Urdr (seçilir)",
-sum:"Ormandan bilgi toplayan Norn klanı. Şefini oyuna göre seçersin.",
-start:["Ormanlar odun yerine bilgi verir.","Norn'lar ve Yggdrasil Branch kullanır.","Üç şeften biri seçilir; biri uzman üretimini artırır."],
-f200:"Norn'lar %100 hızlı keşfeder.",f500:"Bir bölgeye iki Branch konabilir.",
-relic:[null,"Bu klanın emanetini doğrulayamadım. Oyun içinden kontrol et."],
-plus:["Güçlü bilgi geliri","Şef seçimiyle uyum"],minus:["Orman odun vermez; odun sıkıntısı çıkar","Branch yeri iyi seçilmeli"],low:1,
-open:["Norn'larla keşfe çık.","Odun kaynağını ilk günden planla; ormana güvenme.","Yiyecek bölgesini al ve doldur.","İlk ormanı bilgi için al.","Branch'i en kalabalık üretim bölgesine koy."],
-plan:["Odun ve yiyeceği dengele.","Orman bölgeleriyle bilgiyi hızlandır.","Bilgelik zaferi."],
-avoid:["Kışa odunsuz girmek","Şefi duruma bakmadan seçmek"]},
-{id:"hound",n:"Tazı",en:"Hounds",norse:"Garm",type:"dlc",c:"#ef9a9a",diff:2,power:[4,4,4],win:["Hakimiyet"],chief:null,
+{id:"owl",n:"Baykuş",en:"Owl",norse:"Vördr",type:"dlc",c:"#a7d8b5",diff:3,power:[2,4,4],win:["Realms Unleashed"],chief:"Skuld, Verdandi veya Urdr (seçilir)",
+sum:"Odun yerine bilgiyle inşa eden Norn klanı. Şefini oyuna göre seçersin.",
+start:["Odun toplamaz. Ormanlar bilgi verir, binalar bilgiyle yapılır.","Seed of Yggdrasil en fazla 3 Norn eğitir; keşfeder, ilişki kurar, tarafsız bölgede bilgi üretir.","Geyik ve balık yiyecek değil mutluluk verir.","Bilgiler Branch olarak bölgelere yerleştirilir.","Skuld genişlemeye, Verdandi ilişkilere, Urdr bilgiye yatkındır."],
+f200:"Norn'lar %100 hızlı keşfeder. Town Hall yükseltilince düşman bölgesini de keşfeder.",f500:"Bir bölgeye iki Branch konabilir.",
+relic:["Realm of Myrkviðr","Yükseltilen bölgelerde orman, geyik ve balık oluşur. Bölge yükseltmesi 50 bilgi olur."],
+plus:["Güçlü bilgi geliri","Şef seçimiyle uyum"],minus:["Bilgi hem inşaata hem ağaca gider","Branch yeri iyi seçilmeli"],
+open:["Seed of Yggdrasil'den Norn eğit, keşfe çık.","Yiyecek bölgesini al ve doldur; tarla bağımlılığı yüksektir.","Orman al; hem inşaat hem bilgi kaynağın orası.","Bir Norn'u rün taşı ya da taş çemberine ata.","Üretim Branch'ini en kalabalık bölgene koy."],
+plan:["Yiyecek ve bilgiyi dengele.","Orman bölgeleriyle bilgiyi hızlandır.","Klana özel Realms Unleashed zaferine yürü."],
+avoid:["Bütün bilgiyi binaya harcayıp ağacı durdurmak","Şefi duruma bakmadan seçmek"]},
+{id:"hound",n:"Tazı",en:"Hounds",norse:"Garm",type:"dlc",c:"#ef9a9a",diff:2,power:[4,4,4],win:["Hakimiyet"],chief:"Yok",
 sum:"Tecrübe kazanan berserker sürüsü. Avlan, seviye atla, tekrar saldır.",
-start:["Askerler seviye atlayan berserker'lardır.","Hayvan leşlerinden yararlanır.","Brawler Arena kullanır."],
+start:["Şefi, askeri yolu ve normal kampı yoktur. İki sivil Brawler Arena'ya girer, biri Brawler olarak çıkar.","Öldürülen hayvanların ruhları tecrübe ve kaynak verir; Brawler zamanla berserker olur."],
 f200:"%15 askeri tecrübe. Brawler Arena ölen berserker'ın ruhunu geri getirir.",f500:"Berserker'lar 7. seviyeye çıkabilir.",
-relic:[null,"Bu klanın emanetini doğrulayamadım. Oyun içinden kontrol et."],
-plus:["Yaşayan ordu sürekli güçlenir","Ölen kıdemli geri gelebilir"],minus:["Seviyeli birlik kaybı ağır","Ekonomi geri planda kalabilir"],low:1,
+relic:["Kveldulf's Coat","Berserker hayvana dönüşüp gizlenir. İnsana dönünce düşmanı korkutur, 4 saniye %15 güçlenir."],
+plus:["Yaşayan ordu sürekli güçlenir","Ölen kıdemli geri gelebilir"],minus:["Seviyeli birlik kaybı ağır","Ekonomi geri planda kalabilir"],
 open:["Scout Camp ile av bölgelerini bul.","Yiyecek ve odunu standart düzende kur.","İlk berserker'ı erken çıkar, kolay hayvanla seviye kazandır.","Yaralıyı geri çek; tecrübe candan kıymetli.","200 şöhretten önce Brawler Arena yerini hazırla."],
 plan:["Hayvanla tecrübe topla.","Yüksek seviyeli küçük grupla baskı kur.","7. seviye çekirdek orduyla bitir."],
 avoid:["Çok asker basıp tecrübeyi dağıtmak","Kıdemliyi şifasız savaşa sokmak"]},
-{id:"turtle",n:"Kaplumbağa",en:"Turtle",norse:"Hafgufa",type:"dlc",c:"#7fd1ae",diff:2,power:[2,4,4],win:["Ticaret","Şöhret"],chief:null,
+{id:"turtle",n:"Kaplumbağa",en:"Turtle",norse:"Hafgufa",type:"dlc",c:"#7fd1ae",diff:2,power:[2,4,4],win:["Ticaret","Şöhret"],chief:"Njörd",
 sum:"Kervan ve pazarlık klanı. Köylüyü beklemez, satın alır.",
-start:["Köylüleri yiyecekle satın alır.","Her olumlu ilişki 30 şöhret verir.","Kervan (Caravan) satın alabilir."],
+start:["Köylüleri yiyecekle satın alır.","Her olumlu ilişki seviyesi 20 şöhret verir (yamayla 30'dan düştü).","Kervan (Caravan) satın alabilir."],
 f200:"Bir kervan daha. Shopkeeper'lar Kröwn üretir.",f500:"Kasadaki her 50 Kröwn orduya %1 saldırı ve savunma verir, en fazla %25. Köylü Kröwn ile de alınır.",
-relic:[null,"Bu klanın emanetini doğrulayamadım. Oyun içinden kontrol et."],
-plus:["Nüfusun hızını sen belirlersin","Para hem ekonomi hem ordu gücü"],minus:["Yiyecek hem kışa hem köylüye gider","Kervan yolu korunmalı"],low:1,
+relic:["Andvaranaut Ring","Klan ve fraksiyonlarla ilişki alıp satarsın."],
+plus:["Nüfusun hızını sen belirlersin","Para hem ekonomi hem ordu gücü"],minus:["Yiyecek hem kışa hem köylüye gider","Kervan yolu korunmalı"],
 open:["Scout Camp ile fraksiyonları erken bul.","İki yiyecek kaynağı kur; yiyecek burada nüfus demek.","Köylüyü iş hazır olunca al, boşta bekletme.","Tarafsız fraksiyonla ilişkiyi yükselt, şöhreti topla.","Kervanı güvenli iç bölgelerden geçir."],
 plan:["Yiyecekle nüfus al.","Kervan ve Shopkeeper ile Kröwn yığ.","1250 Kröwn stokla en yüksek ordu bonusunu tut."],
 avoid:["Kış öncesi yiyeceği köylüye harcamak","Savaş anında kasayı boşaltmak"]},
 {id:"hippogriff",n:"Hipogrif",en:"Hippogriff",norse:"Gardariki",type:"dlc",c:"#9fc4ef",diff:3,power:[2,4,4],win:["Hakimiyet"],chief:"Sindri",
 sum:"Ocak ve demirhane krallığı. Sindri savaşır, kazar ve döver.",
-start:["Sindri savaşçı, madenci ve demirci olarak çalışır.","Ocak (Brazier) ekonomisi odunla beslenir.","Seçkin piyadesi Varangian Guard'dır."],
-f200:"Güncel değeri doğrulayamadım. Klan seçim ekranından kontrol et.",f500:"Güncel değeri doğrulayamadım. Klan seçim ekranından kontrol et.",
+start:["Sindri savaşçı, madenci ve demirci olarak çalışır.","Brazier, Smithy yerine geçer ve üretimi artırır. Ziyafet yerine odunla Ignite yapılır.","Seçkin piyadesi Varangian Guard'dır."],
+f200:"Varangian Camp ve Varangian Guard açılır. Ignite sırasında müttefikler de ocak bonuslarından yararlanır.",f500:"Inherited Instincts: Sindri %100 hızlı döver. Her asker, aldığı her askeri yükseltme için %5 saldırı ve direnç kazanır.",
 relic:["The Southern Artifice","Mancınık kurar; bir bölge öteden birlikleri ve kuleleri vurur. Holy Fire yerine Mjöllnir'e erişir."],
-plus:["Kuleleri uzaktan yıkar","Demirhaneyle güçlenen piyade"],minus:["Odun her işe lazım","Gücü yatırım istediği için geç açılır"],low:1,
-open:["Scout Camp ile orman ve demir ara.","İlk iki binadan biri Woodcutter's Lodge olsun; ikinciyi de erken kur.","Yiyeceği oturt.","Sindri'yi savaş yokken madende ya da ocakta çalıştır.","Varangian yatırımından önce savunulabilir bir çekirdek kur."],
+plus:["Kuleleri uzaktan yıkar","Demirhaneyle güçlenen piyade"],minus:["Odun her işe lazım","Gücü yatırım istediği için geç açılır"],
+open:["Scout Camp ile orman ve demir ara.","İlk iki binadan biri Woodcutter's Lodge olsun; ikinciyi de erken kur.","Yiyeceği oturt. Her Brazier bölgesine 2 veya 3 farklı üretim binası koy.","Sindri'yi savaş yokken madende ya da ocakta çalıştır.","Varangian yatırımından önce savunulabilir bir çekirdek kur."],
 plan:["Odun ve demir topla.","Sindri ile ekipmanı tamamla.","Mancınıkla kuleleri kır, piyadeyle gir."],
-avoid:["Odunu ısınma, ocak ve bina arasında tüketmek","Mancınığı korumasız bırakmak"]}
+avoid:["Odunu ısınma, ocak ve bina arasında tüketmek","5'ten fazla Brazier ile Ignite yapmak; odun bedeli hızla artar","Mancınığı korumasız bırakmak"]}
 ];
+/* LORE: ortak agac. b = kol */
+const LB={u:"Üretim",a:"Askeri",e:"Ekonomi",o:"Klana özel",k:"Krallık",b:"Kutsama"};
+const LORE={
+"Sharp Axes":["u","Oduncular %20 fazla odun üretir."],
+"Colonization":["u","Bölge almanın yiyecek bedeli %30 düşer."],
+"Eradication":["u","Food Silo %10 fazla yiyecek verir, yükseltmesi yarı fiyat."],
+"Recruitment":["u","Nüfus %25 hızlı artar. Kayıp verdikçe geçici olarak %75'e kadar çıkar."],
+"Medicine":["u","Şifacılar %50 hızlı iyileştirir."],
+"Hearthstone":["u","Kış odun tüketimi yarıya, kış yiyecek cezası %20 iner."],
+"Shiny Happy People":["u","Gereken mutluluk %20 azalır."],
+"Weaponsmith":["a","Tüm askerler %20 fazla vurur."],
+"Fur Coats":["a","Kışın savaş cezası kalkar."],
+"Defensive Strategy":["a","Sivillere %30 saldırı, kulelere %30 direnç."],
+"Military Strategy":["a","Bölgedeki her farklı asker türü %5 saldırı verir, en fazla %25."],
+"Feeling Safe":["a","Şefin varsa +3 mutluluk, yükseltilmiş her kamp +1."],
+"Legendary Heroes":["a","Şef %25 fazla saldırı ve savunma alır."],
+"Monster Slayer":["a","Dragonkin'e %10, diğer mistik yaratıklara %30 fazla saldırı ve ek tecrübe."],
+"Mining Efficiency":["e","Madenciler %30 hızlı kazar."],
+"Shipbuilding":["e","Lighthouse ve Miklagard deniz yolu açılır, denizciler %25 fazla üretir."],
+"Coinage":["e","Ticaret yolları iki kat Kröwn, tüccarlar %20 fazla."],
+"Erudition":["e","Loremaster %40 fazla üretir, sonraki Carved Stone bedava."],
+"Carpentry Mastery":["e","Bina yükseltmesi ve yükseltilmiş bina gideri %20 düşer."],
+"Negotiation":["e","Pazar fiyatları yarıya iner, stok %20 hızlı dolar."],
+"Trading Caravan":["e","Ticaret yolları %20 fazla kazandırır, ilişkiler %20 hızlı gelişir."],
+"Grinding Wheel":["k","Smithy bina yeri harcamaz, bölgede işçilere %10 üretim."],
+"Missi dominici":["k","Lord'un koruduğu bölgede sivillere %20 direnç."],
+"Emporia":["k","Lighthouse ve deniz yolu açılır, denizciler %20 fazla."],
+"Via Regia":["k","Miklagard yolu açılır, ticaret iki kat Kröwn."],
+"Scriptoria":["k","Viking kalıntılı bölgede Monastery taş istemez, komşularla ilişki artar."],
+"Freya's Blessing":["b","Kış yiyecek kaybı yarıya iner, odun tüketimi %15 düşer."],
+"Baldr's Blessing":["b","+3 mutluluk."],
+"Jörd's Blessing":["b","Hemen +15 taş ve +10 demir."],
+"Ancestral Knowledge":["b","Bilgelik zaferi için gerekir."],
+"Vow of Chastity":["b","Tüm birliklerin yiyecek tüketimi %15 düşer."],
+"Vow of Obedience":["b","Her bölgede +1 yaşanabilirlik."],
+"Vow of Poverty":["b","Hemen +10 taş, +10 demir ve +100 Kröwn."],
+"Divine Right of Kings":["b","Krallıkların inanç zaferi için gerekir."]
+};
+/* AGAC: satir basina [1. sutun, 2 ust, 2 alt, 3 ust, 3 alt, 4 ust, 4 alt]; son satir kutsamalar */
+const TREE={
+v:[["Sharp Axes","Colonization","Eradication","Recruitment","Medicine","Hearthstone","Shiny Happy People"],["Weaponsmith","Fur Coats","Defensive Strategy","Military Strategy","Feeling Safe","Legendary Heroes","Monster Slayer"],["Mining Efficiency","Shipbuilding","Coinage","Erudition","Carpentry Mastery","Negotiation","Trading Caravan"],["Freya's Blessing","Baldr's Blessing","Jörd's Blessing","Ancestral Knowledge"]],
+k:[["Sharp Axes","Colonization","Grinding Wheel","Recruitment","Medicine","Hearthstone","Shiny Happy People"],["Weaponsmith","Fur Coats","Missi dominici","Military Strategy","Feeling Safe","Legendary Heroes","Monster Slayer"],["Mining Efficiency","Emporia","Via Regia","Scriptoria","Carpentry Mastery","Negotiation","Trading Caravan"],["Vow of Chastity","Vow of Obedience","Vow of Poverty","Divine Right of Kings"]]};
+/* Baykus: halka, aci (0 = ust, saat yonu), kol */
+const OWL={"Iron Wood":[1,-60,"e"],"Fertile Soils":[1,60,"u"],"Healing Herbs":[1,180,"a"],"Shipbuilding":[2,-30,"e"],"Eradication":[2,30,"u"],"Colonization":[2,90,"u"],"Fur Coats":[2,150,"a"],"Protection Rune Carving":[2,210,"a"],"Hypnotic Spores":[2,270,"e"],"Recruitment":[3,0,"u"],"Terraforming Ground":[3,60,"u"],"Feeling Safe":[3,120,"a"],"Creeping Vines":[3,180,"a"],"Carpentry Mastery":[3,240,"e"],"Erudition":[3,300,"e"],"Shiny Happy People":[4,30,"u"],"Parasitic Vegetables":[4,90,"u"],"Monster Slayer":[4,150,"a"],"Legendary Heroes":[4,210,"a"],"Trading Caravan":[4,270,"e"],"Invasive Fruits":[4,330,"e"]};
+/* o = sira, w = baski altindayken, u = ozel bilgi: [yerine gectigi, etki], y = askeri yol, src = kaynakli sira */
+const CL={
+stag:{t:"Silo ve Skald ile gelir kur, sonra yükseltme ve şöhret.",o:["Sharp Axes","Eradication","Food Preservation","The Value of Great Deeds","Coinage","Carpentry Mastery","Hero Emblem"],w:["Weaponsmith","Defensive Strategy","Young and Proud"],y:"Legions. Yanında temizlik yapan bir klan varsa özellikle iyi.",
+u:{"Food Preservation":["Recruitment","Her Food Silo +3 yiyecek, yükseltilmişse +5."],"Hero Emblem":["Hearthstone","Altar of Kings 5 taşa iner, +3 mutluluk ve şöhret verir."],"Young and Proud":["Military Strategy","Her bölge için %2 saldırı, en fazla %30."],"The Value of Great Deeds":["Mining Efficiency","Skald'lar +1,5 Kröwn üretir, alet yükseltmesi bedava ve iki kat hızlı."],"Glory of the Clan":["Trading Caravan","Şöhret ve gelecek şöhret %15 artar, ticaret geliri şöhretle büyür."]}},
+goat:{t:"Ağılları doldur, koyunu yiyeceğe ve paraya çevir.",o:["Sharp Axes","Amenities","Industrious","Mining Efficiency","Coinage","Wool Trade","Food Trade"],w:["Weaponsmith","Defensive Strategy","Feeling Safe"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Spare Tools":["Colonization","Alet yükseltmesi demir istemez."],"Amenities":["Eradication","Bölge geliştirme %50 ucuz. İki koyunlu ağıl zamanla yeni koyun verir."],"Industrious":["Recruitment","Her ağıla bir koyun daha konur."],"Wool Trade":["Erudition","Ağıldaki koyun +0,5 Kröwn verir, kesilirse 40 Kröwn."],"Food Trade":["Trading Caravan","Yiyecek satmak ticaret gelirini %50, doğal yiyecekli bölgede %70 artırır."]}},
+wolf:{t:"Genişle, sonra doğrudan askeri satıra geç.",o:["Sharp Axes","Colonization","Weaponsmith","Spoils of War","Military Strategy","Recruitment","Invader"],w:["Weaponsmith","Spoils of War","Plunder"],y:"Leadership. Kartal rehberi bu yolu erken saldıran Kurt için de öneriyor.",
+u:{"Field Rations":["Shiny Happy People","Askerlerin yiyecek tüketimi %75 düşer."],"Spoils of War":["Defensive Strategy","Öldürülen her düşman Kröwn verir."],"Plunder":["Feeling Safe","Bölge yıkınca oradaki birlikler %30 can kazanır."],"Invader":["Monster Slayer","Kulelere %75 fazla saldırı, bölge yıkımı %30 hızlı."],"Veiled Threats":["Coinage","Miklagard yolu açılır, Egil varken ticaret %150 artar, savaşta bile sürer."]}},
+raven:{src:"İlk 6 adım bir Steam oyuncusunun paylaştığı sıradır.",t:"Keşif ve mutluluk, ardından deniz geliri. 6. bilgiden sonra Jörd's Blessing.",o:["Sharp Axes","Rangers","Journeymen","Mining Efficiency","Exotic Goods","Gear Upgrade","Negotiators"],w:["Gear Upgrade","Defensive Strategy","Feeling Safe"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Rangers":["Colonization","Keşif %25 hızlı, kaşif yarı yiyecek tüketir ve hasar almaz."],"Journeymen":["Medicine","Keşfedilen bölge arttıkça mutluluk gelir."],"Gear Upgrade":["Weaponsmith","Her denizci ve tüccar %4 saldırı ve direnç, en fazla %20."],"Exotic Goods":["Shipbuilding","Denizciler %20 fazla. Miklagard yolu açılır ve mutluluk verir."],"Negotiators":["Coinage","Miklagard geliri iki kat, tüccar %30 fazla, pazar %25 ucuz."]}},
+bear:{t:"Nüfusu büyüt, Winter Festival'i ilk kıştan önce yetiştir.",o:["Sharp Axes","Colonization","Recruitment","Winter Festival","Weaponsmith","Protector of the Land","Shield Mastery"],w:["Weaponsmith","Protector of the Land","Shield Mastery"],y:"Leadership, kış savaşı için. Üç yol da oynanabilir.",
+u:{"Hibernation":["Medicine","Kışın dost bölgede can yeniler."],"Protector of the Land":["Fur Coats","Askeri kamplı her bölge +1 mutluluk."],"Shield Mastery":["Feeling Safe","Shield Bearer silahı bedava, tüm orduya %5 direnç."],"Harpoons":["Shiny Happy People","Balık %30 fazla, bir balıkçı daha."],"Winter Festival":["Mining Efficiency","Kışın yiyecek tüketimi %30 az, yiyecek dışı üretim %15 fazla."]}},
+boar:{t:"Yükseltmeden, ucuz ve çok bina kur; Mender'ları erken çalıştır.",o:["Simple Living","Colonization","Herbalism","Lay of the Land","Bartering","Handiwork","Osmosis"],w:["Weaponsmith","Defensive Strategy","Feeling Safe"],y:"Legions. Üç yol da oynanabilir.",
+u:{"Simple Living":["Sharp Axes","İnşaat odunu yarıya iner."],"Herbalism":["Medicine","Her Mender bölgesinde üretim %7,5, bilgi %15 artar."],"Legacy":["Hearthstone","Altar of Kings %50 fazla verir."],"Lay of the Land":["Mining Efficiency","Düşmanlık %70 az; orman, bataklık ve balıkta %10 fazla üretim."],"Bartering":["Coinage","Tarafsız ticaret +1 mutluluk ve %20 fazla Kröwn."],"Handiwork":["Carpentry Mastery","Yükseltilmemiş binalar %15 fazla üretir, gideri %10 az."],"Osmosis":["Negotiation","Her 3 bölge 1 mutluluk; orman, bataklık ve balık da 1."]}},
+snake:{t:"Yakıp beslen, sonra askeri satırı Signy için sonuna kadar aç.",o:["Sharp Axes","Rapacious Exploitation","Stolen Lore","Weaponsmith","Under Pressure","Guerilla Tactics","Legendary Heroes"],w:["Weaponsmith","Under Pressure","Guerilla Tactics"],y:"Leadership. Legendary Heroes ile Signy çok güçlenir.",
+u:{"Rapacious Exploitation":["Colonization","Yanan bölgede kaynak ve can toplar, o bölge %25 ucuza alınır."],"Stolen Lore":["Medicine","Başka klanın bir bilgisini alır."],"Under Pressure":["Defensive Strategy","Skirmisher'lar üretim binası ve evlerden kaynak çalar."],"Guerilla Tactics":["Military Strategy","Düşman bölgesinde ölen her birlik %1 saldırı, en fazla %20."],"Black Market":["Coinage","Miklagard yolu iki kat, tüccar %20 fazla, savaşta bile ticaret."]}},
+dragon:{t:"Thrall'ı ucuzlat, sonra askeri satırı sonuna kadar aç.",o:["Sharp Axes","Blood, Sweat & Tears","Thrall Trade","Draconic Frenzy","Capture","Military Strategy","Draconic Rage"],w:["Draconic Frenzy","Capture","Military Strategy"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Blood, Sweat & Tears":["Eradication","Binaya bir Thrall daha; yükseltilmiş binada %10 fazla üretim."],"Thrall Trade":["Medicine","Thrall'lar yarı fiyat, essence %30 yavaş azalır."],"Draconic Frenzy":["Weaponsmith","Yalnız birlik %100 fazla vurur; 6 birlikte sıfırlanır."],"Capture":["Defensive Strategy","Yenilen tarafsızları esir alma şansı, şefle %50 artar."],"Draconic Rage":["Monster Slayer","Draconic birlikler %15 fazla vurur."]}},
+horse:{t:"Madenden bilgi kazan, şöhreti dökümle topla.",o:["Excavation","Sharp Axes","Völund Fire","Ancestral Influence","Coinage","Carpentry Mastery","Quality of Life"],w:["Weaponsmith","Great Tower","Military Strategy"],y:"Leadership. Onsuz şefler zayıf kalır.",
+u:{"Völund Fire":["Colonization","Alet, silah ve emanet dökmek şöhret verir. Sivil aletler %5 daha etkili."],"Great Tower":["Defensive Strategy","Yükseltilmiş kule %50 saldırı ve can alır, sonraki 2 yükseltme bedava."],"Excavation":["Mining Efficiency","Çıkarılan her maden 4 bilgi verir."],"Ancestral Influence":["Medicine","Emanet bina yeri harcamaz, bir hak daha, döküm yarı süre."],"Quality of Life":["Erudition","Yükseltilmiş sivil binası olan her bölge 1 mutluluk."]}},
+lion:{b:"k",t:"Smithy ve refah bölgelerini kur. Lion rehberi 4 refah bölgesi (yiyecek, odun, inanç, Kröwn) ve Archery Camp öneriyor.",o:["Sharp Axes","Steelwork","Recruitment","Mining Efficiency","Via Regia","Carpentry Mastery","Weaponsmith"],w:["Weaponsmith","Ost","Marchfield"],y:"Legions, Fantassin ordusu için.",
+u:{"Steelwork":["Grinding Wheel","Smithy olan bölgede her askeri bina %5 direnç verir."],"Ost":["Missi dominici","Sonraki Sentry Camp yükseltmesi bedava, %15 tecrübe."],"Marchfield":["Military Strategy","Askeri döküm yarı süre, etkiler sık çalışır."],"Chanson de Geste":["Monster Slayer","Mistik yaratık öldürmek inanç verir."],"Miraculous Healing":["Scriptoria","Dost dini binalar yavaşça iyileştirir."]}},
+kraken:{t:"Balık ve nüfus, ardından ucuz ordu.",o:["Sharp Axes","Eradication","Recruitment","Mining Efficiency","Near The Sea Spirit","Endless Tide","Defensive Strategy"],w:["Endless Tide","Fur Coats","Military Strategy"],y:"Legions. Endless Tide ile en ucuz ordulardan biri olur.",
+u:{"Endless Tide":["Weaponsmith","%10 saldırı, askerler %15 ucuz, her kamp +1 ordu sınırı."],"Valhalla's Reinforcement":["Feeling Safe","Bir Valkyrie daha, Valkyrie ve Kàra iki kat hızlı iyileşir."],"Near The Sea Spirit":["Shipbuilding","High Tide bölgeleri +1 Kröwn, +1 Wyrd, +1 bina yeri."],"Knowledge from Beyond":["Coinage","Miklagard geliri iki kat, tüm fraksiyonlar görünür."],"Ràn's Blessing":["Baldr's Blessing","3 Spectral Warrior gelir, %20 hızlı artarlar."]}},
+ox:{t:"Bölge geliştir, sonra Torfin için askeri satır.",o:["Sharp Axes","Colonization","City Builder","Weaponsmith","Military Training","Ferocious Charge","Unstoppable"],w:["Weaponsmith","Military Training","Ferocious Charge"],y:"Leadership. Birlikler çok dayanıklı olur.",
+u:{"City Builder":["Recruitment","Bölge geliştirme yarı fiyat; gelişmiş bölgede %10 üretim, yarı gider."],"Military Training":["Fur Coats","Kamp yükseltmesi %30 ucuz, her biri %5 saldırı."],"Ferocious Charge":["Military Strategy","Silahlı Warrior koşar, %15 ek hasar; silahı bedava."],"Unstoppable":["Legendary Heroes","Torfin keşfettiği her Ancestral Battleground için %5 güçlenir."],"Warcraft":["Erudition","Düşman öldürmek bilgi ve şöhret verir."]}},
+lynx:{t:"Avı büyüt, sonra Tracker ve vaşaklar.",o:["Sharp Axes","Spoils of Plenty","Recruitment","Weaponsmith","Archery Mastery","Military Strategy","Nimble Paws"],w:["Weaponsmith","Archery Mastery","Military Strategy"],y:"Path of the Hunter sabittir; seçim yok.",
+u:{"Spoils of Plenty":["Eradication","2 Standard Lure geyik çeker, avcı aleti bedava."],"Archery Mastery":["Fur Coats","İlk Tracker hep bedava, Archery Range yükseltmesi yarı fiyat."],"Nimble Paws":["Legendary Heroes","Brundr ve Kaelinn %35 fazla can alır, sıçrarken hasar almaz."],"The Wild Hunt":["Monster Slayer","Ruhlar %20 fazla vurur, Mielikki'yi izler."],"Poaching":["Coinage","Miklagard iki kat, Trophy pazardan alınır, fiyatlar %30 az."]}},
+squirrel:{t:"Stok ve yemek bu klanın motorudur.",o:["Sharp Axes","Stockpiling","Recruitment","Cooking Mastery","Economics","Coinage","Carpentry Mastery"],w:["Kitchen Nightmare","Defensive Strategy","Military Strategy"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Stockpiling":["Colonization","Her 100 stok +1 yiyecek ve odun, en fazla +10. Silo yer kaplamaz."],"Cooking Mastery":["Hearthstone","Yemekler güçlenir, yiyecek bedeli %20 düşer."],"Economics":["Mining Efficiency","%10 Kröwn; yemek sırasında +4 Kröwn ve +2 mutluluk."],"Kitchen Nightmare":["Weaponsmith","Sonraki şef bedava, dirilme yarı süre."],"Rumor-mongering":["Trading Caravan","İlişkiler kendiliğinden artar, dost fraksiyona %20 direnç."]}},
+rat:{src:"Bu sıra Northgard Wiki'deki Fare rehberinden.",t:"Healing Fire'ı kıştan 2 veya 3 ay önce yetiştir. İlk kutsama Jörd, ikincisi Freya.",o:["Sharp Axes","Healing Fire","Medicine","Overcrowding","Coinage","Carpentry Mastery","Enrollment","Pain Suppressant","Military Strategy","Feeling Safe","Recruitment","Blood Ties"],w:["Enrollment","Pain Suppressant","Military Strategy"],y:"Legions, her zaman.",
+u:{"Healing Fire":["Eradication","Yanan Pyre'ler savaş dışında iyileştirir."],"Enrollment":["Weaponsmith","Yaralıyı asker yapmak %30 ucuz."],"Pain Suppressant":["Defensive Strategy","Yaralılar %20 hızlı hareket eder ve vurur."],"Blood Ties":["Legendary Heroes","Eir can vererek bölgedekileri iyileştirir."],"Overcrowding":["Mining Efficiency","Bir bölgeye aynı binadan iki tane, kule hariç."]}},
+eagle:{t:"Harita gelirini artır, sonra temizlik için askeri satır.",o:["Foraging","Sharp Axes","Sentinel","Weaponsmith","Blood Eagle","Military Strategy","Recruitment"],w:["Weaponsmith","Blood Eagle","Military Strategy"],y:"Leadership, her zaman. 50 tecrübede bedava Bodyguard verir.",
+u:{"Sentinel":["Colonization","Falconer Hawk ile bölgenin kaynağını toplar, Grif savaşta Hawk çağırır."],"Blood Eagle":["Defensive Strategy","Boneyard'da düşman kör olur, 2 saniye ıskalar."],"Training Field":["Feeling Safe","Grif ve komşu güvenli her bölge +1 mutluluk."],"Rapine":["Legendary Heroes","Yıkılan düşman bölgesinde Hawk'lar kaynak toplar."],"Foraging":["Mining Efficiency","İn, mezar ve özel bölgeler %60 fazla kaynak verir."]}},
+stoat:{b:"k",t:"Düklük Kröwn ister; Via Regia ve Decima'yı geciktirme.",o:["Sharp Axes","Colonization","Recruitment","Landlords","Via Regia","Decima","Carpentry Mastery"],w:["Inland Protection","Marches of Brittany","Military Strategy"],y:"Legions bu klana pek uymuyor.",
+u:{"Mutual Effort":["Medicine","Levy'ler müttefike de %50 yarar."],"Inland Protection":["Weaponsmith","Lord'lar serbest dolaşır, sonraki savunma Fort'u bedava."],"Marches of Brittany":["Fur Coats","İlk 4 Sentry ordu sınırına sayılmaz, düşman bölgesine girer."],"Landlords":["Mining Efficiency","Domanial Fort +2 yaşanabilirlik, sonraki yükseltme bedava."],"Decima":["Scriptoria","Manastır, çevredeki her uzmandan +0,25 Kröwn toplar."]}},
+owl:{b:"o",t:"Ağaç daireseldir, merkezden dışa açılır. Her bilgi bir Branch olarak bölgeye konur.",o:["Fertile Soils","Iron Wood","Eradication","Colonization","Recruitment","Terraforming Ground","Healing Herbs"],w:["Healing Herbs","Protection Rune Carving","Creeping Vines"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Iron Wood":["","Bölgedeki madeni işçisiz toplar."],"Fertile Soils":["","Verimli toprak yapar, uzman üretimi %10 artar."],"Terraforming Ground":["","Bölgenin pasif etkilerinden klanın yararlanır."],"Parasitic Vegetables":["","Bölge sahibinin stokunu gösterir, oradan kaynak kazandırır."],"Healing Herbs":["","Savaş dışında bölgedekileri iyileştirir."],"Creeping Vines":["","Bölge sahibinin birlikleri varken %15 fazla saldırı."],"Protection Rune Carving":["","Bölgedeki orman ve bilgi binaları direnç verir."],"Hypnotic Spores":["","Bölgedekilerle ilişki artar, yaratıklar sana saldırmaz."],"Invasive Fruits":["","Başka klanın bölgesinde onun özel bilgisini kullandırır."]}},
+hound:{t:"Brawler hem çalışır hem savaşır; nüfus ve tecrübeyi birlikte büyüt.",o:["Sharp Axes","Heavy Workforce","Recruitment","Bloodthirst","Living Legends","Horde Instinct","Battle Scars"],w:["Bloodthirst","Living Legends","Horde Instinct"],y:"Bu klanda askeri yol yok.",
+u:{"Heavy Workforce":["Eradication","Brawler binada çalışır, sivilden %50 fazla üretir."],"Bloodthirst":["Weaponsmith","Kazanılan tecrübenin %30'u can olur."],"Living Legends":["Defensive Strategy","Mistik ruhlar da emilir; arenadaki her ruh ziyafeti %10 ucuzlatır."],"Horde Instinct":["Feeling Safe","Aynı tür berserker'lar birlikte güçlenir."],"Battle Scars":["Legendary Heroes","Bölge yıkmak ve fraksiyon silmek tecrübe verir."]}},
+turtle:{t:"Yiyecek nüfus demek; sonra Shopkeeper ve ticaret.",o:["Sharp Axes","Eradication","Advanced Prospection","Mining Efficiency","Coinage","Carpentry Mastery","Overcompensation"],w:["Overcompensation","Defensive Strategy","Aggressive Marketing"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Supply Chain":["Colonization","Kervanın bölgesinde tüketim %15, askerde %30 düşer."],"Advanced Prospection":["Medicine","Kervan uzaklaştıkça Shopkeeper fazla üretir."],"Overcompensation":["Weaponsmith","Ordu sınırı +2, pahalıya aşılabilir."],"Aggressive Marketing":["Military Strategy","Kervanlar kule gibi savaşır."],"Assets Export":["Shipbuilding","Deniz yolu açılır, Shopkeeper kaynağın %67'sini hediye yoluyla yollar."]}},
+hippogriff:{b:"k",t:"Bedava Brazier ile başla, Ignite bilgilerini üst üste al. Rehber 4 veya 5 Brazier öneriyor.",o:["Kindling Spark","Sharp Axes","Furnace Mastery","Fan the Flames","Flame Unleashed","Via Regia","Ember of Prosperity"],w:["Weaponsmith","Missi dominici","Military Strategy"],y:"Doğrulanmış öneri bulamadım.",
+u:{"Furnace Mastery":["Grinding Wheel","Brazier yer kaplamaz, uzmanların odun tüketimi %25 az."],"Fan the Flames":["Recruitment","Ignite'ta her ocak 5 şöhret, süre %25 uzun."],"Flame Unleashed":["Hearthstone","Ignite sırasında tüm ocak bonusları açılır."],"Kindling Spark":["Mining Efficiency","Sonraki Brazier bedava."],"Ember of Prosperity":["Carpentry Mastery","Her ocak +0,5 Kröwn, yükseltilmiş binaya %10 üretim."],"Baldr's Blessing":["Vow of Obedience","+3 mutluluk."]}}
+};
+const treeOf=c=>{const l=CL[c.id],m={};Object.entries(l.u).forEach(([n,x])=>{if(x[0])m[x[0]]=n});return TREE[l.b==="k"?"k":"v"].map(r=>r.map(n=>m[n]||n))};
+const loreOf=(c,n)=>CL[c.id].u[n]?["o",CL[c.id].u[n][1]]:LORE[n];
+const nm=n=>n;
 const DIFF=["","Kolay","Orta","Zor"],PH=["Erken","Orta","Geç"],PHT=["1. ve 2. yıl","3. ve 4. yıl","5. yıl ve sonrası"];
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const fold=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-let S={fav:[],done:{},note:{}};
+let S={fav:[],done:{},note:{},lore:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("northgardRehber")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("northgardRehber",JSON.stringify(S))}catch(e){}};
 const by=id=>CLANS.find(c=>c.id===id);
@@ -323,6 +417,47 @@ function list(){
  $("#cnt").textContent=a.length+" klan";$("#rnd").disabled=!a.length;
  $("#list").innerHTML=a.map(c=>`<button class="clan" data-id="${c.id}" style="--c:${c.c}" ${v==="klan"&&c.id===cur?'aria-current="true"':""}>${crest(c)}<span><b>${c.n}</b><small>${esc(c.norse)}, ${DIFF[c.diff].toLowerCase()}</small></span>${S.fav.includes(c.id)?'<span class="star">Favori</span>':""}</button>`).join("")||'<p class="note">Bu filtrelere uyan klan yok. Filtrelerden birini kaldır.</p>';
 }
+const li=(c,n,k)=>{const x=loreOf(c,n);return `<b>${esc(nm(n))}</b> <small class="tag">${LB[x[0]]}</small><br>${esc(x[1])}`};
+const wrap=(n,m)=>{const o=[""];n.split(" ").forEach(w=>{const k=o.length-1;(o[k]+" "+w).trim().length>m&&o[k]?o.push(w):o[k]=(o[k]+" "+w).trim()});return o};
+const COL={u:"#7fc79a",a:"#e58f7c",e:"#7fb2e0",b:"#d9ae5a"};
+function node(c,n,x,y,w,h,k){
+ const l=CL[c.id],i=l.o.indexOf(n),war=l.w.includes(n)&&i<0,on=i>=0,d=((S.lore||{})[c.id]||[]).includes(n),own=!!l.u[n],t=wrap(n,w<200?15:23),fs=15,op=on||war?1:.62;
+ return `<g data-l="${esc(n)}" tabindex="0" role="button" aria-label="${esc(n)}${on?", "+(i+1)+". sırada":""}" style="cursor:pointer"><g opacity="${op}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${on?"#2b4754":"#1f343e"}" stroke="${on?"#ffd166":war?"#ff8f78":"#48636f"}" stroke-width="${on?3:war?2.5:1}" ${war?'stroke-dasharray="7 4"':""}/><rect x="${x+4}" y="${y+7}" width="5" height="${h-14}" rx="2" fill="${COL[k]}"/>${t.map((z,j)=>`<text x="${x+w/2+4}" y="${y+h/2+5+(j-(t.length-1)/2)*17}" text-anchor="middle" font-size="${fs}" font-weight="${on?700:400}" fill="#f2f7f7">${esc(z)}</text>`).join("")}${own?`<circle cx="${x+w-10}" cy="${y+h-10}" r="4.5" fill="${c.c}"/>`:""}</g>${on?`<circle cx="${x+3}" cy="${y+3}" r="15" fill="${d?"#8fd0a0":"#ffd166"}" stroke="#14232b" stroke-width="2"/><text x="${x+3}" y="${y+9}" text-anchor="middle" font-size="16" font-weight="700" fill="#14232b">${i+1}</text>`:""}</g>`;
+}
+function treeSvg(c){
+ const l=CL[c.id];let b="",H=590,W=1000;
+ if(l.b==="o"){
+  H=960;const R=[0,118,236,340,425],X=500,Y=500;
+  b+=R.slice(1).map(q=>`<circle cx="${X}" cy="${Y}" r="${q}" fill="none" stroke="#3a535e"/>`).join("");
+  b+=Object.entries(OWL).map(([n,[q,a,k]])=>{const g=a*Math.PI/180,x=X+R[q]*Math.sin(g),y=Y-R[q]*Math.cos(g)*.97;return node(c,n,x-71,y-24,142,48,k)}).join("");
+ }else{
+  const T=treeOf(c),xs=[26,268,510,752],ks=["u","a","e"],w=222;
+  T.slice(0,3).forEach((q,i)=>{const y=62+i*142;b+=`<rect x="10" y="${y}" width="980" height="130" rx="10" fill="#1a2c35"/>`;
+   b+=[1,2,3].map(j=>`<path d="M${xs[j]-14} ${y+58}l7 7-7 7" fill="none" stroke="#6d8894" stroke-width="2.5"/>`).join("");
+   b+=node(c,q[0],xs[0],y+40,w,50,ks[i]);for(let j=0;j<6;j++)b+=node(c,q[j+1],xs[1+(j>>1)],y+(j%2?70:10),w,50,ks[i])});
+  T[3].forEach((n,j)=>b+=node(c,n,xs[j],496,w,46,"b"));
+ }
+ return `<svg id="tree" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Segoe UI,Arial,sans-serif" role="group" aria-label="${c.n} bilgi ağacı"><rect width="${W}" height="${H}" fill="#14232b"/><text x="26" y="38" font-size="24" font-weight="700" fill="${c.c}">${c.n} (${c.en}) ${l.b==="k"?"inanç":"bilgi"} ağacı</text>${b}<g font-size="14" fill="#b7c8cd"><circle cx="34" cy="${H-20}" r="9" fill="#ffd166"/><text x="50" y="${H-15}">Alınacak sıra</text>${l.w.some(n=>!l.o.includes(n))?`<rect x="166" y="${H-29}" width="26" height="17" rx="4" fill="none" stroke="#ff8f78" stroke-width="2.5" stroke-dasharray="6 3"/><text x="200" y="${H-15}">Baskı altındaysan</text>`:""}<circle cx="344" cy="${H-20}" r="5" fill="${c.c}"/><text x="356" y="${H-15}">Klana özel</text><text x="974" y="${H-15}" text-anchor="end">Yerleşim: northgard.wiki</text></g></svg>`;
+}
+function pick(n){const c=by(cur),x=loreOf(c,n),l=CL[cur],rep=l.u[n]&&l.u[n][0];$("#ldet").innerHTML=`<b>${esc(n)}</b> <small class="tag">${LB[x[0]]}${rep?", "+rep+" yerine":""}</small><br>${esc(x[1])}`}
+function png(){
+ const c=by(cur),v=$("#tree"),[,,w,h]=v.getAttribute("viewBox").split(" ").map(Number),im=new Image();
+ im.onload=()=>{const k=document.createElement("canvas");k.width=w*2;k.height=h*2;const g=k.getContext("2d");g.scale(2,2);g.drawImage(im,0,0,w,h);const a=document.createElement("a");a.download="northgard-"+c.id+"-agac.png";a.href=k.toDataURL("image/png");a.click()};
+ im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(v));
+}
+function loreHtml(c){
+ const l=CL[c.id],d=(S.lore||{})[c.id]||[],rest=Object.keys(l.u).filter(n=>!l.o.includes(n)&&!l.w.includes(n)),wk="https://northgard.wiki/"+(c.id==="hound"?"Hounds":c.en)+"#Unique_Lores";
+ return `<section><div class="shead"><h3>${l.b==="k"?"İnanç (Faith) sırası":"Bilgi (Lore) sırası"}</h3><button class="btn" data-a="lreset">İşaretleri sıfırla</button></div>
+ <p>${esc(l.t)}</p>
+ <div class="tree" id="treebox" tabindex="0" role="region" aria-label="Bilgi ağacı görseli">${treeSvg(c)}</div>
+ <p id="ldet" class="ldet" aria-live="polite">Etkisini görmek için ağaçta bir bilgiye dokun.</p>
+ <div class="acts"><button class="btn" data-a="png">Ağacı PNG indir</button><a class="btn" style="text-decoration:none;color:inherit" href="${wk}" target="_blank" rel="noopener">Oyun simgeli hali (wiki)</a></div>
+ <ol class="steps lore">${l.o.map((n,i)=>`<li><label><input type="checkbox" data-n="${esc(n)}" ${d.includes(n)?"checked":""}><span>${i+1}. ${li(c,n)}</span></label></li>`).join("")}</ol>
+ <p class="note">${l.src?esc(l.src)+" ":"Bu sıra benim önerim; oyunda denenmiş bir sıra değildir. "}Ağaç soldan sağa açılır.${c.id==="lion"?" Wiki, Marchfield'in yerini iki farklı şekilde gösteriyor; oyunda kontrol et.":""}</p>
+ <div class="two"><section><h3 class="h4">Baskı altındaysan öne al</h3><ul>${l.w.map(n=>`<li>${li(c,n)}</li>`).join("")}</ul></section>
+ <section><h3 class="h4">Askeri yol</h3><p>${esc(l.y)}</p></section></div>
+ ${rest.length?`<section><h3 class="h4">Diğer özel bilgiler</h3><ul>${rest.map(n=>`<li>${li(c,n)}</li>`).join("")}</ul></section>`:""}</section>`;
+}
 function clan(){
  const c=by(cur),d=S.done[c.id]||[],sn=c.id==="snake";
  $("#main").style.setProperty("--c",c.c);
@@ -335,6 +470,7 @@ function clan(){
  <section><div class="shead"><h3>Açılış sırası</h3><button class="btn" data-a="reset">İşaretleri sıfırla</button></div>
  <ol class="steps">${c.open.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}" ${d.includes(i)?"checked":""}><span>${esc(s)}</span></label></li>`).join("")}</ol></section>
  <section><h3>Oyunun gidişatı</h3><div class="season">${c.plan.map((p,i)=>`<div><h4>${PH[i]} oyun</h4><span class="sub">${PHT[i]}</span>${bar(c.power[i],PH[i]+" oyun gücü")}<p>${esc(p)}</p></div>`).join("")}</div></section>
+ ${loreHtml(c)}
  <div class="two"><section><h3>Güçlü yanlar</h3>${ul(c.plus,"good")}</section><section><h3>Zayıf yanlar</h3>${ul(c.minus,"bad")}</section></div>
  <section><h3>Başlangıç özellikleri</h3>${ul(c.start)}</section>
  <section><h3>${sn?"Signy'nin yaşları":"Şöhret bonusları"}</h3><div class="fame"><div><b>${sn?"16 ve 17 yaş":"200 şöhret"}</b><p>${esc(c.f200)}</p></div><div><b>${sn?"18 yaş":"500 şöhret"}</b><p>${esc(c.f500)}</p></div>${c.f1000?`<div><b>1000 şöhret</b><p>${esc(c.f1000)}</p></div>`:""}</div></section>
@@ -347,7 +483,7 @@ function cmp(){
  const r=(t,f)=>`<tr><th scope="row">${t}</th>${[a,b].map(c=>`<td style="--c:${c.c}">${f(c)}</td>`).join("")}</tr>`;
  $("#main").innerHTML=`<h2 style="font-size:36px">Karşılaştır</h2><div class="cmp"><select id="ca" aria-label="Birinci klan">${o(A)}</select><select id="cb" aria-label="İkinci klan">${o(B)}</select></div>
  <div class="tw"><table><colgroup><col style="width:130px"><col><col></colgroup><thead><tr><td></td><th style="color:${a.c}">${a.n}</th><th style="color:${b.c}">${b.n}</th></tr></thead><tbody>
- ${r("Özet",c=>esc(c.sum))}${r("Zorluk",c=>DIFF[c.diff])}${PH.map((p,i)=>r(p+" oyun",c=>bar(c.power[i],p))).join("")}${r("Uygun zafer",c=>c.win.join(", "))}${r("Başlangıç",c=>ul(c.start))}${r("200 şöhret",c=>esc(c.f200))}${r("500 şöhret",c=>esc(c.f500))}${r("Güçlü yanlar",c=>ul(c.plus,"good"))}${r("Zayıf yanlar",c=>ul(c.minus,"bad"))}</tbody></table></div>`;
+ ${r("Özet",c=>esc(c.sum))}${r("Zorluk",c=>DIFF[c.diff])}${PH.map((p,i)=>r(p+" oyun",c=>bar(c.power[i],p))).join("")}${r("Uygun zafer",c=>c.win.join(", "))}${r("Başlangıç",c=>ul(c.start))}${r("İlk 4 bilgi",c=>ul(CL[c.id].o.slice(0,4).map(nm)))}${r("Askeri yol",c=>esc(CL[c.id].y))}${r("200 şöhret",c=>esc(c.f200))}${r("500 şöhret",c=>esc(c.f500))}${r("Güçlü yanlar",c=>ul(c.plus,"good"))}${r("Zayıf yanlar",c=>ul(c.minus,"bad"))}</tbody></table></div>`;
 }
 function basic(){
  $("#main").innerHTML=`<h2 style="font-size:36px">Temel rehber</h2><p class="lead">Klan ne olursa olsun işe yarayan sıra ve kurallar.</p>
@@ -356,7 +492,9 @@ function basic(){
  <section><h3>Kaynaklar ne işe yarar</h3>${ul(["Yiyecek: nüfus, bölge alma ve ziyafet.","Odun: ısınma ve bina.","Kröwn: asker, bina gideri ve ticaret.","Taş: bina yükseltme.","Demir: alet, silah ve emanet.","Mutluluk: yeni köylünün geliş hızı. +1 ile +3 arası iyi bir hedeftir.","House: nüfus sınırını 5 artırır."])}</section>
  <section><h3>Askerler</h3>${ul(["Warrior: dengeli, yeni oyuncu için güvenli.","Axe Thrower: uzaktan yüksek hasar, savunması zayıf.","Shield Bearer: en iyi savunma, düşük hasar.","Skirmisher: ucuz ve hızlı, tarafsız bölgede görünmez.","Savaş şefi: köylü harcamaz, bu yüzden bölge temizliği için idealdir. Çoğu klanda 150 Kröwn ve 5 demir."])}</section>
  <section><h3>Zafer yolları</h3>${ul(["Hakimiyet: rakiplerin Town Hall'larını yık.","Şöhret: yeterli bölge ve şöhretle Altar of Kings kur.","Bilgelik: bilgi ağacında ilerleyip bilgi hedefini tamamla.","Ticaret: Lighthouse kur, ticari etki topla."])}<p class="note">Bazı haritalarda ek zafer yolları çıkar. Gereken sayılar yamalarla değiştiği için oyundaki zafer panelini esas al.</p></section>
- <section><h3>Bu rehber hakkında</h3><p style="max-width:68ch">Bonuslar Northgard Wiki ve oyuncu rehberlerinden 29 Aralık 2026'da derlendi. Açılış sıraları, güç çubukları ve zorluk dereceleri bu mekaniklere dayanan önerilerdir; turnuva düzeni değildir. Resmi olmayan bir hayran çalışmasıdır.</p></section>`;
+ <section><h3>Bilgi (Lore) nasıl seçilir</h3>${ul(["İlk bilgi 80, on beşincisi 1550 bilgi ister. Yani en çok ilk 5 seçimin önemli.","Her satır soldan sağa açılır: bir sonraki sütun için aynı satırda önceki sütundan bir bilgi al.","Kutsamalar en alttadır. Fare ve Kuzgun oyuncuları ilk kutsamayı 6. bilgi civarında, Jörd olarak alıyor.","Erken seçimler her ay kazandıranlar olsun: odun, yiyecek, bölge.","Savaşa girmeden bir bilgi önce Weaponsmith gibi bir askeri bilgi al.","Ticaret bilgilerini ticaret yolun yokken alma.","Mutluluk eksideyse Shiny Happy People veya Feeling Safe öne geçer."])}</section>
+ ${["u","a","e","k","b"].map(b=>`<section><h3>Ortak bilgiler: ${LB[b]}</h3><ul>${Object.entries(LORE).filter(x=>x[1][0]===b).map(([n,x])=>`<li><b>${n}</b>: ${esc(x[1])}</li>`).join("")}</ul></section>`).join("")}<p class="note">Her klanda bunların birkaçı klana özel bilgilerle yer değiştirir.</p>
+ <section><h3>Bu rehber hakkında</h3><p style="max-width:68ch">Bonuslar iki Northgard wikisi ve oyuncu rehberlerinden 29 Aralık 2026'da derlendi. Bilgi ağacı yerleşimleri ve özel bilgiler northgard.wiki'den (CC BY-SA 4.0) Türkçeye özetlendi. Açılış ve bilgi sıraları (Fare ve Kuzgun'unki hariç), güç çubukları ve zorluk dereceleri bu mekaniklere dayanan önerilerdir; turnuva düzeni değildir. Resmi olmayan bir hayran çalışmasıdır.</p></section>`;
 }
 function route(){
  let h=location.hash.slice(1).split("/"),v=["klan","karsilastir","temel"].includes(h[0])?h[0]:"klan";
@@ -370,14 +508,18 @@ function route(){
 $("#list").onclick=e=>{const b=e.target.closest("[data-id]");if(b)location.hash="klan/"+b.dataset.id};
 $("#rnd").onclick=()=>{const a=CLANS.filter(match),o=a.filter(c=>c.id!==cur),p=o.length?o:a;if(p.length)location.hash="klan/"+p[Math.floor(Math.random()*p.length)].id};
 ["q","fd","fp","fw","ft"].forEach(i=>$("#"+i).addEventListener("input",list));
-$("#main").addEventListener("click",e=>{
+$("#main").addEventListener("keydown",e=>{const g=e.target.closest("[data-l]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g.dataset.l)}});
+$("#main").addEventListener("click",e=>{const g=e.target.closest("[data-l]");if(g)return pick(g.dataset.l);
  const t=e.target.closest("[data-a]");if(!t)return;
  if(t.dataset.a==="back")location.hash="klan";
  if(t.dataset.a==="fav"){S.fav=S.fav.includes(cur)?S.fav.filter(x=>x!==cur):[...S.fav,cur];save();t.textContent=S.fav.includes(cur)?"Favorilerden çıkar":"Favorilere ekle";list()}
- if(t.dataset.a==="reset"){delete S.done[cur];save();document.querySelectorAll(".steps input").forEach(x=>x.checked=false)}
+ if(t.dataset.a==="reset"){delete S.done[cur];save();document.querySelectorAll(".steps:not(.lore) input").forEach(x=>x.checked=false)}
+ if(t.dataset.a==="png")png();
+ if(t.dataset.a==="lreset"){delete S.lore[cur];save();$("#treebox").innerHTML=treeSvg(by(cur));document.querySelectorAll(".lore input").forEach(x=>x.checked=false)}
 });
 $("#main").addEventListener("change",e=>{
- if(e.target.matches(".steps input")){S.done[cur]=[...document.querySelectorAll(".steps input:checked")].map(x=>+x.dataset.i);save()}
+ if(e.target.matches(".lore input")){S.lore[cur]=[...document.querySelectorAll(".lore input:checked")].map(x=>x.dataset.n);save();$("#treebox").innerHTML=treeSvg(by(cur))}
+ else if(e.target.matches(".steps input")){S.done[cur]=[...document.querySelectorAll(".steps:not(.lore) input:checked")].map(x=>+x.dataset.i);save()}
  if(e.target.id==="ca"){A=e.target.value;cmp()}
  if(e.target.id==="cb"){B=e.target.value;cmp()}
 });
