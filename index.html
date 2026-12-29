@@ -69,6 +69,7 @@ ul{margin:0;padding-left:20px}li{margin:5px 0;max-width:68ch}
 .fame b{color:var(--c);font-variant-numeric:tabular-nums}
 .tag{color:var(--dim);font-size:14px;font-weight:400;margin-left:6px}.lore{margin-top:12px}.h4{font-size:20px!important}section section{margin-top:18px}
 .tree{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:14px}.tree svg{display:block;width:100%;height:auto;min-width:800px}.tree g[data-l]:hover rect{stroke:#fff}.ldet{background:var(--card);border-radius:8px;padding:10px 14px;margin-top:10px;min-height:66px}
+.roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.role{border:1px solid var(--rc);color:var(--rc);border-radius:5px;padding:2px 9px;font-weight:700;font-size:15px}.role small{font-weight:400;opacity:.85}.r-clear{--rc:#f0a08c}.r-csup{--rc:#f0bd8c}.r-eco{--rc:#e9c46a}.r-military{--rc:#ff8f8f}.r-support{--rc:#8fd0a0}.r-scout{--rc:#8fc4f0}.r-harass{--rc:#cdb4ee}
 .season{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .season>div{background:var(--card);border-radius:8px;padding:14px}
 .season h4{margin:0;font:700 18px var(--body)}
@@ -106,7 +107,8 @@ td ul{padding-left:18px}
 <nav><a href="#klan" data-v="klan">Klanlar</a><a href="#karsilastir" data-v="karsilastir">Karşılaştır</a><a href="#temel" data-v="temel">Temel rehber</a></nav></header>
 <div class="shell">
 <aside class="rail" aria-label="Klan listesi">
- <input id="q" type="search" placeholder="Klan, hayvan veya şef ara" aria-label="Klan ara">
+ <input id="q" type="search" placeholder="Klan, şef veya rol ara" aria-label="Klan ara">
+ <select id="fr" aria-label="Rol" style="margin-top:8px"><option value="">Her rol</option></select>
  <div class="filters">
   <select id="fd" aria-label="Zorluk"><option value="">Her zorluk</option><option value="1">Kolay</option><option value="2">Orta</option><option value="3">Zor</option></select>
   <select id="fp" aria-label="Güçlü dönem"><option value="">Her dönem</option><option value="0">Erken güçlü</option><option value="1">Orta güçlü</option><option value="2">Geç güçlü</option></select>
@@ -404,6 +406,17 @@ u:{"Furnace Mastery":["Grinding Wheel","Brazier yer kaplamaz, uzmanların odun t
 const treeOf=c=>{const l=CL[c.id],m={};Object.entries(l.u).forEach(([n,x])=>{if(x[0])m[x[0]]=n});return TREE[l.b==="k"?"k":"v"].map(r=>r.map(n=>m[n]||n))};
 const loreOf=(c,n)=>CL[c.id].u[n]?["o",CL[c.id].u[n][1]]:LORE[n];
 const nm=n=>n;
+/* ROLLER: Northgard Wiki klan sayfalarindaki "Roles" alani */
+const ROLE={
+clear:["Temizlik","Clear","Haritadaki yaratıkları öldürür, takımın genişleyeceği bölgeleri açar.","İlk yıl erken ordu kur. Önce takım arkadaşlarının bitişiğindeki bölgeleri temizle, sonra kendi bölgelerini."],
+csup:["Temizlik desteği","Clear-support","Asıl temizlikçiye yardım eder, yakın bölgeleri kendi halleder.","Kendi çevreni temizle ki asıl temizlikçi haritanın kalanına yetişsin."],
+eco:["Ekonomi","Eco","Hızlı büyür, takımın kaynak ve ticaret gücü olur.","Erken savaşa girme, büyü. Fazla kaynağı sıkışan takım arkadaşına yolla, sonra orduya ya da zafere çevir."],
+military:["Ordu","Military","Takımın asıl savaş gücü.","Büyük saldırı ve savunmada ana orduyu sen getir. Zamanını takımla kararlaştır, tek başına girme."],
+support:["Destek","Support","Bonus, kaynak ve şifa ile müttefikleri güçlendirir.","Müttefikle ilişkini erken yükselt, bonuslarını en güçlü takım arkadaşına yönelt."],
+scout:["Keşif","Scout","Haritayı herkesten önce açar, bilgi taşır.","Rakibin yerini, harabeleri ve iyi bölgeleri erken bul, takıma işaretle."],
+harass:["Taciz","Harass","Rakibin ekonomisini vur kaçla yavaşlatır.","Rakibin yiyecek ve odun bölgelerini vur, takımın büyürken onu meşgul tut. Meydan savaşına girme."]};
+const ROLES={stag:["eco","military"],goat:["eco"],wolf:["clear"],raven:["eco","scout"],bear:["eco","csup"],boar:["eco"],snake:["harass"],dragon:["military"],horse:["eco"],lion:["military"],kraken:["eco","military"],ox:["eco","military"],lynx:["clear","eco"],squirrel:["support"],rat:["military"],eagle:["clear","scout"],stoat:["eco","support"],owl:["eco","support","scout"],hound:["clear"],turtle:["support","eco"],hippogriff:["eco","military"]};
+const rn=c=>ROLES[c.id].map(x=>ROLE[x][0]);
 const DIFF=["","Kolay","Orta","Zor"],PH=["Erken","Orta","Geç"],PHT=["1. ve 2. yıl","3. ve 4. yıl","5. yıl ve sonrası"];
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const fold=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -414,16 +427,17 @@ const by=id=>CLANS.find(c=>c.id===id);
 const crest=c=>`<svg class="crest" viewBox="0 0 38 44" aria-hidden="true"><path d="M2 3h34v20c0 10-8 15-17 19C10 38 2 33 2 23z" fill="${c.c}"/><path d="M5 6h28v17c0 8-6 12-14 16C11 35 5 31 5 23z" fill="none" stroke="#14232b" stroke-opacity=".45"/><text x="19" y="27" fill="#14232b">${c.n[0]}</text></svg>`;
 const ul=(a,k="")=>`<ul class="${k}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 const bar=(v,l)=>`<div class="bar" role="img" aria-label="${l}: 5 üzerinden ${v}">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</div>`;
+$("#fr").insertAdjacentHTML("beforeend",Object.entries(ROLE).map(([k,x])=>`<option value="${k}">${x[0]} (${x[1]}), ${CLANS.filter(c=>ROLES[c.id].includes(k)).length} klan</option>`).join(""));
 let cur="stag";
 function match(c){
  const q=fold($("#q").value.trim()),p=$("#fp").value,t=$("#ft").value;
- return (!q||fold([c.n,c.en,c.norse,c.chief||""].join(" ")).includes(q))&&(!$("#fd").value||c.diff==$("#fd").value)
+ return (!q||fold([c.n,c.en,c.norse,c.chief||"",...ROLES[c.id].flatMap(x=>ROLE[x].slice(0,2))].join(" ")).includes(q))&&(!$("#fr").value||ROLES[c.id].includes($("#fr").value))&&(!$("#fd").value||c.diff==$("#fd").value)
  &&(p===""||c.power[p]>=4)&&(!$("#fw").value||c.win.includes($("#fw").value))&&(!t||(t==="fav"?S.fav.includes(c.id):c.type===t));
 }
 function list(){
  const a=CLANS.filter(match),v=location.hash.slice(1).split("/")[0]||"klan";
  $("#cnt").textContent=a.length+" klan";$("#rnd").disabled=!a.length;
- $("#list").innerHTML=a.map(c=>`<button class="clan" data-id="${c.id}" style="--c:${c.c}" ${v==="klan"&&c.id===cur?'aria-current="true"':""}>${crest(c)}<span><b>${c.n}</b><small>${esc(c.norse)}, ${DIFF[c.diff].toLowerCase()}</small></span>${S.fav.includes(c.id)?'<span class="star">Favori</span>':""}</button>`).join("")||'<p class="note">Bu filtrelere uyan klan yok. Filtrelerden birini kaldır.</p>';
+ $("#list").innerHTML=a.map(c=>`<button class="clan" data-id="${c.id}" style="--c:${c.c}" ${v==="klan"&&c.id===cur?'aria-current="true"':""}>${crest(c)}<span><b>${c.n}</b><small>${rn(c).join(", ")}</small></span>${S.fav.includes(c.id)?'<span class="star">Favori</span>':""}</button>`).join("")||'<p class="note">Bu filtrelere uyan klan yok. Filtrelerden birini kaldır.</p>';
 }
 const li=(c,n,k)=>{const x=loreOf(c,n);return `<b>${esc(nm(n))}</b> <small class="tag">${LB[x[0]]}</small><br>${esc(x[1])}`};
 const wrap=(n,m)=>{const o=[""];n.split(" ").forEach(w=>{const k=o.length-1;(o[k]+" "+w).trim().length>m&&o[k]?o.push(w):o[k]=(o[k]+" "+w).trim()});return o};
@@ -470,11 +484,12 @@ function clan(){
  const c=by(cur),d=S.done[c.id]||[],sn=c.id==="snake";
  $("#main").style.setProperty("--c",c.c);
  $("#main").innerHTML=`<button class="btn back" data-a="back">Klan listesi</button>
- <div class="hero">${crest(c)}<div><h2>${c.n}</h2><p class="sub">${esc(c.norse)}, Clan of the ${c.en}</p></div></div>
+ <div class="hero">${crest(c)}<div><h2>${c.n}</h2><p class="sub">${esc(c.norse)}, Clan of the ${c.en}</p><div class="roles">${ROLES[c.id].map(x=>`<span class="role r-${x}" title="${esc(ROLE[x][2])}">${ROLE[x][0]} <small>${ROLE[x][1]}</small></span>`).join("")}</div></div></div>
  <p class="lead">${esc(c.sum)}</p>
  <div class="acts"><button class="btn" data-a="fav">${S.fav.includes(c.id)?"Favorilerden çıkar":"Favorilere ekle"}</button><a class="btn" style="text-decoration:none;color:inherit" href="#karsilastir/${c.id}">Başka klanla karşılaştır</a></div>
  ${c.low?'<p class="warn">Bu klan için daha az kaynak bulabildim. Sayıları klan seçim ekranından doğrula.</p>':""}
  <dl class="facts"><div><dt>Zorluk</dt><dd>${DIFF[c.diff]}</dd></div><div><dt>Uygun zafer</dt><dd>${c.win.join(", ")}</dd></div><div><dt>Savaş şefi</dt><dd>${esc(c.chief||"Oyun içinden kontrol et")}</dd></div><div><dt>Sürüm</dt><dd>${c.type==="base"?"Ana oyun (Definitive Edition)":"Ayrı satılan ek paket"}</dd></div></dl>
+ <section><h3>Takımda görevin</h3><ul>${ROLES[c.id].map(x=>`<li><b>${ROLE[x][0]}:</b> ${esc(ROLE[x][3])}</li>`).join("")}</ul></section>
  <section><div class="shead"><h3>Açılış sırası</h3><button class="btn" data-a="reset">İşaretleri sıfırla</button></div>
  <ol class="steps">${c.open.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}" ${d.includes(i)?"checked":""}><span>${esc(s)}</span></label></li>`).join("")}</ol></section>
  <section><h3>Oyunun gidişatı</h3><div class="season">${c.plan.map((p,i)=>`<div><h4>${PH[i]} oyun</h4><span class="sub">${PHT[i]}</span>${bar(c.power[i],PH[i]+" oyun gücü")}<p>${esc(p)}</p></div>`).join("")}</div></section>
@@ -491,7 +506,7 @@ function cmp(){
  const r=(t,f)=>`<tr><th scope="row">${t}</th>${[a,b].map(c=>`<td style="--c:${c.c}">${f(c)}</td>`).join("")}</tr>`;
  $("#main").innerHTML=`<h2 style="font-size:36px">Karşılaştır</h2><div class="cmp"><select id="ca" aria-label="Birinci klan">${o(A)}</select><select id="cb" aria-label="İkinci klan">${o(B)}</select></div>
  <div class="tw"><table><colgroup><col style="width:130px"><col><col></colgroup><thead><tr><td></td><th style="color:${a.c}">${a.n}</th><th style="color:${b.c}">${b.n}</th></tr></thead><tbody>
- ${r("Özet",c=>esc(c.sum))}${r("Zorluk",c=>DIFF[c.diff])}${PH.map((p,i)=>r(p+" oyun",c=>bar(c.power[i],p))).join("")}${r("Uygun zafer",c=>c.win.join(", "))}${r("Başlangıç",c=>ul(c.start))}${r("İlk 4 bilgi",c=>ul(CL[c.id].o.slice(0,4).map(nm)))}${r("Askeri yol",c=>esc(CL[c.id].y))}${r("200 şöhret",c=>esc(c.f200))}${r("500 şöhret",c=>esc(c.f500))}${r("Güçlü yanlar",c=>ul(c.plus,"good"))}${r("Zayıf yanlar",c=>ul(c.minus,"bad"))}</tbody></table></div>`;
+ ${r("Özet",c=>esc(c.sum))}${r("Rol",c=>rn(c).join(", "))}${r("Zorluk",c=>DIFF[c.diff])}${PH.map((p,i)=>r(p+" oyun",c=>bar(c.power[i],p))).join("")}${r("Uygun zafer",c=>c.win.join(", "))}${r("Başlangıç",c=>ul(c.start))}${r("İlk 4 bilgi",c=>ul(CL[c.id].o.slice(0,4).map(nm)))}${r("Askeri yol",c=>esc(CL[c.id].y))}${r("200 şöhret",c=>esc(c.f200))}${r("500 şöhret",c=>esc(c.f500))}${r("Güçlü yanlar",c=>ul(c.plus,"good"))}${r("Zayıf yanlar",c=>ul(c.minus,"bad"))}</tbody></table></div>`;
 }
 function basic(){
  $("#main").innerHTML=`<h2 style="font-size:36px">Temel rehber</h2><p class="lead">Klan ne olursa olsun işe yarayan sıra ve kurallar.</p>
@@ -500,6 +515,7 @@ function basic(){
  <section><h3>Kaynaklar ne işe yarar</h3>${ul(["Yiyecek: nüfus, bölge alma ve ziyafet.","Odun: ısınma ve bina.","Kröwn: asker, bina gideri ve ticaret.","Taş: bina yükseltme.","Demir: alet, silah ve emanet.","Mutluluk: yeni köylünün geliş hızı. +1 ile +3 arası iyi bir hedeftir.","House: nüfus sınırını 5 artırır."])}</section>
  <section><h3>Askerler</h3>${ul(["Warrior: dengeli, yeni oyuncu için güvenli.","Axe Thrower: uzaktan yüksek hasar, savunması zayıf.","Shield Bearer: en iyi savunma, düşük hasar.","Skirmisher: ucuz ve hızlı, tarafsız bölgede görünmez.","Savaş şefi: köylü harcamaz, bu yüzden bölge temizliği için idealdir. Çoğu klanda 150 Kröwn ve 5 demir."])}</section>
  <section><h3>Zafer yolları</h3>${ul(["Hakimiyet: rakiplerin Town Hall'larını yık.","Şöhret: yeterli bölge ve şöhretle Altar of Kings kur.","Bilgelik: bilgi ağacında ilerleyip bilgi hedefini tamamla.","Ticaret: Lighthouse kur, ticari etki topla."])}<p class="note">Bazı haritalarda ek zafer yolları çıkar. Gereken sayılar yamalarla değiştiği için oyundaki zafer panelini esas al.</p></section>
+ <section><h3>Takım rolleri</h3><ul>${Object.entries(ROLE).map(([k,x])=>`<li><b>${x[0]} (${x[1]}):</b> ${esc(x[2])} <span class="sub">${CLANS.filter(c=>ROLES[c.id].includes(k)).map(c=>c.n).join(", ")}</span></li>`).join("")}</ul><p class="note">Üç kişilik takımda dengeli bir başlangıç: bir Temizlik, bir Ekonomi, bir Ordu ya da Destek. Rol etiketleri Northgard Wiki'den, görev önerileri bu rehberden.</p></section>
  <section><h3>Bilgi (Lore) nasıl seçilir</h3>${ul(["İlk bilgi 80, on beşincisi 1550 bilgi ister. Yani en çok ilk 5 seçimin önemli.","Her satır soldan sağa açılır: bir sonraki sütun için aynı satırda önceki sütundan bir bilgi al.","Kutsamalar en alttadır. Fare ve Kuzgun oyuncuları ilk kutsamayı 6. bilgi civarında, Jörd olarak alıyor.","Erken seçimler her ay kazandıranlar olsun: odun, yiyecek, bölge.","Savaşa girmeden bir bilgi önce Weaponsmith gibi bir askeri bilgi al.","Ticaret bilgilerini ticaret yolun yokken alma.","Mutluluk eksideyse Shiny Happy People veya Feeling Safe öne geçer."])}</section>
  ${["u","a","e","k","b"].map(b=>`<section><h3>Ortak bilgiler: ${LB[b]}</h3><ul>${Object.entries(LORE).filter(x=>x[1][0]===b).map(([n,x])=>`<li><b>${n}</b>: ${esc(x[1])}</li>`).join("")}</ul></section>`).join("")}<p class="note">Her klanda bunların birkaçı klana özel bilgilerle yer değiştirir.</p>
  <section><h3>Bu rehber hakkında</h3><p style="max-width:68ch">Bonuslar iki Northgard wikisi ve oyuncu rehberlerinden 29 Aralık 2026'da derlendi. Bilgi ağacı yerleşimleri ve özel bilgiler northgard.wiki'den (CC BY-SA 4.0) Türkçeye özetlendi. Açılış ve bilgi sıraları (Fare ve Kuzgun'unki hariç), güç çubukları ve zorluk dereceleri bu mekaniklere dayanan önerilerdir; turnuva düzeni değildir. Resmi olmayan bir hayran çalışmasıdır.</p></section>`;
@@ -515,7 +531,7 @@ function route(){
 }
 $("#list").onclick=e=>{const b=e.target.closest("[data-id]");if(b)location.hash="klan/"+b.dataset.id};
 $("#rnd").onclick=()=>{const a=CLANS.filter(match),o=a.filter(c=>c.id!==cur),p=o.length?o:a;if(p.length)location.hash="klan/"+p[Math.floor(Math.random()*p.length)].id};
-["q","fd","fp","fw","ft"].forEach(i=>$("#"+i).addEventListener("input",list));
+["q","fr","fd","fp","fw","ft"].forEach(i=>$("#"+i).addEventListener("input",list));
 $("#main").addEventListener("keydown",e=>{const g=e.target.closest("[data-l]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g.dataset.l)}});
 $("#main").addEventListener("click",e=>{const g=e.target.closest("[data-l]");if(g)return pick(g.dataset.l);
  const t=e.target.closest("[data-a]");if(!t)return;
